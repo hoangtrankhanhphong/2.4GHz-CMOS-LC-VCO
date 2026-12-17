@@ -26,6 +26,12 @@ The objective is to design an oscillator circuit that meets the initial specific
 > These are the initial specifications set up for the design, prior to any improvements or optimizations.
 ### Baseline LC Oscillator
 Prior to designing LC-VCO, i decided to build the LC oscillator ciruit first. Upon completion, the measured parameters proved quite promising.
+#### Fundamental formula
+The theoretical formula for calculating the oscillation frequency:
+
+$$
+f_{osc} = \frac{1}{2\pi\sqrt{L_{eq}C_{eq}}}
+$$
 #### Schematic
 ![LC Oscillator](png/lc_oscillator.png)
 #### Transfer
@@ -49,9 +55,17 @@ Prior to designing LC-VCO, i decided to build the LC oscillator ciruit first. Up
 #### Schematic
 ![LC VCO](png/lc_vco.png)
 This circuit is designed for a 0.8V supply, with the specific intent of optimizing power consumption while still meeting the intitial specifications.
+####
+### Final dimensions of MOSFETs
+| Device | Model | W (µm) | L (µm) | Fingers |
+|--------|-------|--------|--------|---------|
+| M1, M2 | nfet_01v8 | 126 | 0.24 | 60 |
+| M3 | nfet_01v8 | 120 | 0.6 | 50 |
+| M6 | nfet_01v8 | 1 | 0.2 | 1 |
 #### Symbol
 ##### With Cload
-![Stmbol with Load capacitor](png/vco_cload.png) 
+![Stmbol with Load capacitor](png/vco_cload.png)
+ 
 ### Methods I used
 #### 1. Capacitor_&_Inductor impedance
 ##### Capacitor impedance simulation
@@ -62,6 +76,7 @@ in 10 mV steps.
 
 From the simulated admittance, the capacitance and quality factor
 can be estimated using the following two theoretical equations:
+
 $$
 C = \frac{\mathrm{Im}(Y)}{2\pi f}
 $$
@@ -112,4 +127,203 @@ frequency offsets from the carrier.
 ***Simulation Reference:***
 [RFIC Design with Open-Source Tools – Section 11.7](https://www.skillsurf.org/rfic-design/chapters/11-lc-vco/)
 ### Simulation results
+#### 1. Simulation conditions
+
+| Parameter | Value |
+|-----------|-------|
+| Technology | SKY130B 130 nm CMOS |
+| Process Corner | TT |
+| Supply Voltage | 0.8 V |
+| Nominal Control Voltage | 0.65 V |
+| Control Voltage Range | 0.1–1.2 V |
+| Output Load | 50 fF/node |
+
+![Startup Behavior](png/vco_tstartup.png)
+#### 2. Transient analysis
+##### Startup time
+
+The theoretical approximation for the startup time:
+
+$$
+T_{startup} \approx \frac{2C_{eq}}{\frac{g_m}{2}-\frac{1}{R_p}}
+\ln\left(\frac{V_{target}}{V_{initial}}\right)
+$$
+
+![Startup Behavior](png/vco_tstartup.png)
+
+The differential output amplitude rises rapidly during startup,
+reaching 90% of its steady-state value in approximately 38 ns,
+well within the 50 ns design target.
+
+##### Steady-state waveform
+![Steady-State Waveform](png/frq_tran.png)
+
+##### Output voltage swing
+![Differential Output Swing](png/v_pp.png)
+
+
+| Parameter | Value |
+|-----------|-------|
+| V_pp MIN | 1.2 Vpp |
+| V_pp MAX | 1.65 Vpp |
+| Output swing variation | 0.45 V |
+
+#### 3. Frequency Tuning characteristics
+##### Frequency tuning range
+The theoretical formula for calculating the frequency tuning range (FTR):
+
+$$
+FTR = \frac{2(f_{\max} - f_{\min})}{f_{\max} + f_{\min}} \times 100\%
+$$
+
+![Frequency Tuning Range](png/tuning_range.png)
+
+| Parameter | Value |
+|-----------|-------|
+| $f_{MIN}$ | 2.40 GHz |
+| $f_{MAX}$ | 2.67 GHz |
+| $f_{center}$ | 2.535 GHz |
+| FTR | 10.65% |
+| $V_{ctrl}$ | 0.1–1.2 V |
+
+I intentionally shifted the pre-layout tuning range toward higher
+frequencies to compensate for the anticipated frequency drop caused
+by additional parasitic capacitance after layout.
+
+##### VCO gain
+
+![VCO Gain](png/Kvco.png)
+
+The theoretical formula for calculating the VCO gain:
+
+$$
+K_{VCO}(V_{ctrl}) = \frac{df_{osc}}{dV_{ctrl}}
+$$
+
+The average VCO gain over the entire tuning range:
+
+$$
+K_{VCO,avg} = \frac{f_{\max}-f_{\min}}{V_{ctrl,\max}-V_{ctrl,\min}}
+$$
+
+| Parameter | Value |
+|-----------|-------|
+| $K_{VCO,min}$ | ≈ 20 MHz/V |
+| $K_{VCO,max}$ | ≈ 460 MHz/V |
+| $K_{VCO,avg}$ | ≈ 245 MHz/V |
+| $V_{ctrl}$ at $K_{VCO,max}$ | ≈ 0.5 V |
+
+#### 4. Power consumption
+The theoretical formula for calculating average power consumption:
+
+$$
+P_{avg} = \frac{1}{t_2-t_1}\int_{t_1}^{t_2} V_{DD}I_{supply}(t)\,dt
+$$
+
+For a constant DC supply voltage:
+
+$$
+P_{avg} = V_{DD}I_{avg}
+$$
+
+Based on simulations, the power consumption is approximately 387.31 uW at Vctrl = 0.65 V.
+
+#### 5. Phase noise estimation
+##### ISF extraction
+
+![Impulse Sensitivity Function](png/isf.png)
+
+The four curves represent the phase sensitivity to charge injection
+at different locations in the LC-VCO:
+
+- **hx_pc (Red):** Cross-coupled transistor.
+- **ht_pc (Blue):** Tail current transistor.
+- **hd_pc (Orange):** Differential LC tank.
+- **hv_pc (Green):** Varactor.
+
+The ISF was estimated through transient simulations using a
+1.5 fC charge injection at 12 equally spaced phases over one
+oscillation period, corresponding to a phase step of 30°.
+
+##### White_&_flicker noise
+
+| White Noise | Flicker Noise |
+|:-----------:|:-------------:|
+| ![](png/s_whitenoise.png) | ![](png/s_flicker.png) |
+
+I used the frozen operating point method to estimate the white
+and flicker noise of the cross-coupled and tail transistors.
+
+At each sampled phase, the instantaneous terminal voltages were
+extracted from the transient simulation and applied to replica
+transistors for small-signal noise analysis.
+
+For the varactors, I estimated the thermal noise using a fixed
+equivalent parallel resistance of 3 kΩ at $V_{ctrl}=0.65$ V, and
+neglecting its variation over the oscillation cycle.
+***Reference:*** [RFIC Design with Open-Source Tools – Section 11.7](https://www.skillsurf.org/rfic-design/chapters/11-lc-vco/)
+
+##### Individual phase noise contributions
+
+![Phase Noise Contributions](png/phasenoise_part.png)
+
+| Noise Source | PN @ 1 MHz (dBc/Hz) | Contribution (%) |
+|:-------------|:-------------------:|:----------------:|
+| Cross-coupled pair | -116.48 | 42.56 |
+| Tail transistor | -116.13 | 46.15 |
+| Inductor | -123.43 | 8.59 |
+| Varactors | -128.45 | 2.70 |
+| **Total** | **-112.77** | **100** |
+
+The tail transistor and cross-coupled pair are the dominant
+contributors to phase noise, accounting for approximately 88.71%
+of the total noise power at a 1 MHz offset.
+
+##### Total phase noise
+
+![Total Phase Noise](png/total_phasenoise.png)
+
+| Frequency Offset | Estimated PN (dBc/Hz) |
+|:----------------:|:---------------------:|
+| 10 kHz | ≈ -56 |
+| 100 kHz | ≈ -84 |
+| 1 MHz | -112.77 |
+| 10 MHz | ≈ -135 |
+
+
+
+##### Figure of Merit
+
+The theoretical formula for calculating the oscillator figure of merit (FoM):
+
+$$
+FoM = \mathcal{L}(\Delta f) - 20\log_{10}\left(\frac{f_{osc}}{\Delta f}\right) + 10\log_{10}\left(\frac{P_{DC}}{1\,\mathrm{mW}}\right)
+$$
+
+At a 1 MHz frequency offset, the estimated figure of merit is:
+
+$$
+FoM = -185.14\,\mathrm{dB}
+$$
+
+#### 6. Summary
+
+The following table summarizes the pre-layout simulation results
+and compares them with the initial design specifications.
+
+| Parameter | Target | Pre-layout Result | Status |
+|:----------|:------:|:-----------------:|:------:|
+| $V_{DD}$ | 1.5 V | 0.8 V | Revised |
+| $P_{DC}$ | ≤ 1.5 mW | 387.31 µW | Pass (remarkable) |
+| $f_{center}$ | 2.45 GHz | ≈ 2.535 GHz | Shifted |
+| Frequency Range | 2.35–2.55 GHz | 2.40–2.67 GHz | Shifted |
+| FTR | ≥ 8.16% | ≈ 10.65% | Pass |
+| $V_{ctrl}$ | 0.1–1.2 V | 0.1–1.2 V | Pass |
+| $K_{VCO,avg}$ | 150–250 MHz/V | ≈ 245 MHz/V | Pass |
+| $T_{startup}$ | ≤ 50 ns | ≈ 38 ns | Pass |
+| PN @ 1 MHz | ≤ -105 dBc/Hz | -112.77 dBc/Hz | Pass* |
+| FoM | ≤ -172 dB | -185.14 dB | Pass* |
+| $C_{load}$ | 50 fF/node | 50 fF/node | Pass |
+
+*Phase noise and FoM are estimated using the ISF-based method
 
