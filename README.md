@@ -53,7 +53,7 @@ This circuit is designed for a 0.8V supply, with the specific intent of optimizi
 ##### With Cload
 ![Stmbol with Load capacitor](png/vco_cload.png) 
 ### Methods I used
-#### Capacitor_&_Inductor impedance
+#### 1. Capacitor_&_Inductor impedance
 ##### Capacitor impedance simulation
 I performed small-signal AC analysis at 2.44 GHz with an AC
 amplitude of 1 V, sweeping the DC bias from -1.5 V to 1.5 V
@@ -62,13 +62,12 @@ in 10 mV steps.
 
 From the simulated admittance, the capacitance and quality factor
 can be estimated using the following two theoretical equations:
+$$
+C = \frac{\mathrm{Im}(Y)}{2\pi f}
+$$
 
 $$
-C = \frac{\operatorname{Im}(Y)}{2\pi f}
-$$
-
-$$
-Q_C = \frac{\operatorname{Im}(Y)}{\operatorname{Re}(Y)}
+Q_C = \frac{\mathrm{Im}(Y)}{\mathrm{Re}(Y)}
 $$
 ##### Inductor impedance simulation
 I performed small-signal AC analysis from 10 MHz to 3 GHz using
@@ -80,13 +79,13 @@ From the simulated differential impedance, the inductance and quality
 factor can be estimated using the following two theoretical equations:
 
 $$
-L_{diff} = \frac{\operatorname{Im}(Z_{diff})}{2\pi f}
+L_{diff} = \frac{\mathrm{Im}(Z_{diff})}{2\pi f}
 $$
 
 $$
-Q_L = \frac{\operatorname{Im}(Z_{diff})}{\operatorname{Re}(Z_{diff})}
+Q_L = \frac{\mathrm{Im}(Z_{diff})}{\mathrm{Re}(Z_{diff})}
 $$
-#### Optimization
+#### 2. Optimization
 Based on initial hand calculations, I performed a coarse-to-fine
 3D grid search to optimize transistor sizing.
 
@@ -102,7 +101,7 @@ Then I narrowed the search space and reduced the step sizes
 to investigate the trade-offs among these metrics, prioritizing
 low power consumption while maintaining sufficient output swing
 and an acceptable startup time.
-#### Phase_noise analysis
+#### 3. Phase_noise analysis
 I adopted the Impulse Sensitivity Function (ISF) approach based
 on Hajimiri–Lee theory to estimate the phase noise of the LC-VCO.
 
@@ -110,7 +109,7 @@ The procedure involves extracting the ISF, characterizing individual
 noise sources, and estimating the resulting phase noise at different
 frequency offsets from the carrier.
 
-**Simulation Reference:**
+***Simulation Reference:***
 [RFIC Design with Open-Source Tools – Section 11.7](https://www.skillsurf.org/rfic-design/chapters/11-lc-vco/)
 ### Simulation results
 
