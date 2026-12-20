@@ -84,15 +84,16 @@ N -270 -270 -190 -270 {lab=VP}
 N -930 -500 -890 -500 {lab=0}
 N -930 -500 -930 -440 {lab=0}
 N -930 -440 -890 -440 {lab=0}
-N -890 -370 -890 -340 {lab=0}
+N -890 -340 -890 -310 {lab=0}
 N -440 -610 -440 -330 {lab=0}
 N -440 -610 -300 -610 {lab=0}
 N -410 -550 -300 -550 {lab=VDD}
 N -190 -370 -130 -370 {lab=VP}
+N -300 -550 -300 -410 {lab=VDD}
 C {sky130_fd_pr/nfet_01v8.sym} -390 -180 0 1 {name=M1
 W=126
 L=0.24
-nf=40 
+nf=60 
 mult=1
 ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
 pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
@@ -106,7 +107,7 @@ spiceprefix=X
 C {sky130_fd_pr/nfet_01v8.sym} -210 -180 0 0 {name=M2
 W=126
 L=0.24
-nf=40 
+nf=60 
 mult=1
 ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
 pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
@@ -134,8 +135,8 @@ spiceprefix=X
 C {sky130_fd_pr/cap_var_lvt.sym} -570 -140 0 1 {name=C4 model=cap_var_lvt W=1 L=0.2 VM=10 spiceprefix=X}
 C {sky130_fd_pr/cap_var_lvt.sym} -30 -140 0 0 {name=C5 model=cap_var_lvt W=1 L=0.2 VM=10 spiceprefix=X}
 C {/usr/local/share/pdk/sky130A/libs.tech/xschem/sky130_fd_pr/nfet_01v8.sym} -760 -80 0 1 {name=M6
-W=2
-L=0.4
+W=1
+L=0.2
 nf=1 
 mult=1
 ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
@@ -672,7 +673,7 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {sky130_fd_pr/nfet_01v8.sym} -910 -370 0 0 {name=M5
+C {sky130_fd_pr/nfet_01v8.sym} -910 -340 0 0 {name=M5
 W = 120
 L=0.6
 nf=50 
@@ -686,10 +687,10 @@ sa=0 sb=0 sd=0
 model=nfet_01v8
 spiceprefix=X
 }
-C {gnd.sym} -890 -340 0 0 {name=l3 lab=0}
+C {gnd.sym} -890 -310 0 0 {name=l3 lab=0}
 C {gnd.sym} -890 -440 0 0 {name=l4 lab=0}
 C {lab_pin.sym} -890 -530 0 0 {name=p6 sig_type=std_logic lab=DX}
 C {lab_pin.sym} -850 -500 2 0 {name=p7 sig_type=std_logic lab=GX}
 C {lab_pin.sym} -890 -470 2 0 {name=p8 sig_type=std_logic lab=SX}
-C {lab_pin.sym} -890 -400 2 0 {name=p9 sig_type=std_logic lab=DT}
-C {lab_pin.sym} -930 -370 0 0 {name=p10 sig_type=std_logic lab=GT}
+C {lab_pin.sym} -890 -370 2 0 {name=p9 sig_type=std_logic lab=DT}
+C {lab_pin.sym} -930 -340 0 0 {name=p10 sig_type=std_logic lab=GT}

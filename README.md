@@ -21,7 +21,7 @@ The objective is to design an oscillator circuit that meets the initial specific
 | Average Kvco | 150–250 MHz/V |
 | Phase Noise @ 1 MHz | ≤ -105 dBc/Hz |
 | Startup Time | ≤ 50 ns |
-| Figure of Merit | ≥ 172 dB |
+| Figure of Merit | ≤ -172 dB |
 | Output Load | 50 fF/node |
 > These are the initial specifications set up for the design, prior to any improvements or optimizations.
 ### Baseline LC Oscillator
@@ -138,7 +138,6 @@ frequency offsets from the carrier.
 | Control Voltage Range | 0.1–1.2 V |
 | Output Load | 50 fF/node |
 
-![Startup Behavior](png/vco_tstartup.png)
 #### 2. Transient analysis
 ##### Startup time
 
@@ -155,6 +154,10 @@ The differential output amplitude rises rapidly during startup,
 reaching 90% of its steady-state value in approximately 38 ns,
 well within the 50 ns design target.
 
+The startup time across the control voltage range:
+
+![Startup Time vs Vctrl](png/tstart_vctrl.png)
+
 ##### Steady-state waveform
 ![Steady-State Waveform](png/frq_tran.png)
 
@@ -164,9 +167,9 @@ well within the 50 ns design target.
 
 | Parameter | Value |
 |-----------|-------|
-| V_pp MIN | 1.2 Vpp |
-| V_pp MAX | 1.65 Vpp |
-| Output swing variation | 0.45 V |
+| V_pp MIN | ≈ 1.245 Vpp |
+| V_pp MAX | ≈ 1.725 Vpp |
+| Output swing variation | ≈ 0.48 V |
 
 #### 3. Frequency Tuning characteristics
 ##### Frequency tuning range
@@ -226,7 +229,11 @@ $$
 P_{avg} = V_{DD}I_{avg}
 $$
 
-Based on simulations, the power consumption is approximately 387.31 uW at Vctrl = 0.65 V.
+Based on simulations, the power consumption is approximately 497.3 µW at Vctrl = 0.65 V, including the bias branch (M6).
+
+![Power vs Vctrl](png/power_vctrl.png)
+
+Over the 0.1–1.2 V control range, the power stays between roughly 488.5 and 502 µW.
 
 #### 5. Phase noise estimation
 ##### ISF extraction
@@ -261,6 +268,9 @@ transistors for small-signal noise analysis.
 For the varactors, I estimated the thermal noise using a fixed
 equivalent parallel resistance of 3 kΩ at $V_{ctrl}=0.65$ V, and
 neglecting its variation over the oscillation cycle.
+
+For the inductor, the VCO coil has $R_p \approx 1.82\,\mathrm{k\Omega}$ and
+$Q_L \approx 16.4$ at the nominal oscillation frequency.
 ***Reference:*** [RFIC Design with Open-Source Tools – Section 11.7](https://www.skillsurf.org/rfic-design/chapters/11-lc-vco/)
 
 ##### Individual phase noise contributions
@@ -269,14 +279,14 @@ neglecting its variation over the oscillation cycle.
 
 | Noise Source | PN @ 1 MHz (dBc/Hz) | Contribution (%) |
 |:-------------|:-------------------:|:----------------:|
-| Cross-coupled pair | -116.48 | 42.56 |
-| Tail transistor | -116.13 | 46.15 |
-| Inductor | -123.43 | 8.59 |
-| Varactors | -128.45 | 2.70 |
-| **Total** | **-112.77** | **100** |
+| Cross-coupled pair | -118.41 | 38.46 |
+| Tail transistor | -117.21 | 50.75 |
+| Inductor | -125.09 | 8.25 |
+| Varactors | -130.23 | 2.53 |
+| **Total** | **-114.26** | **100** |
 
 The tail transistor and cross-coupled pair are the dominant
-contributors to phase noise, accounting for approximately 88.71%
+contributors to phase noise, accounting for approximately 89.21%
 of the total noise power at a 1 MHz offset.
 
 ##### Total phase noise
@@ -285,10 +295,10 @@ of the total noise power at a 1 MHz offset.
 
 | Frequency Offset | Estimated PN (dBc/Hz) |
 |:----------------:|:---------------------:|
-| 10 kHz | ≈ -56 |
-| 100 kHz | ≈ -84 |
-| 1 MHz | -112.77 |
-| 10 MHz | ≈ -135 |
+| 10 kHz | ≈ -58 |
+| 100 kHz | ≈ -87 |
+| 1 MHz | -114.26 |
+| 10 MHz | ≈ -136 |
 
 
 
@@ -300,10 +310,11 @@ $$
 FoM = \mathcal{L}(\Delta f) - 20\log_{10}\left(\frac{f_{osc}}{\Delta f}\right) + 10\log_{10}\left(\frac{P_{DC}}{1\,\mathrm{mW}}\right)
 $$
 
-At a 1 MHz frequency offset, the estimated figure of merit is:
+At a 1 MHz frequency offset, with $f_{osc}$ = 2.587 GHz (nominal point at
+$V_{ctrl}=0.65$ V) and $P_{DC}$ = 0.4973 mW, the estimated figure of merit is:
 
 $$
-FoM = -185.14\,\mathrm{dB}
+FoM = -185.55\,\mathrm{dB}
 $$
 
 #### 6. Summary
@@ -314,15 +325,15 @@ and compares them with the initial design specifications.
 | Parameter | Target | Pre-layout Result | Status |
 |:----------|:------:|:-----------------:|:------:|
 | $V_{DD}$ | 1.5 V | 0.8 V | Revised |
-| $P_{DC}$ | ≤ 1.5 mW | 387.31 µW | Pass (remarkable) |
+| $P_{DC}$ | ≤ 1.5 mW | 497.3 µW | Pass (remarkable) |
 | $f_{center}$ | 2.45 GHz | ≈ 2.535 GHz | Shifted |
 | Frequency Range | 2.35–2.55 GHz | 2.40–2.67 GHz | Shifted |
 | FTR | ≥ 8.16% | ≈ 10.65% | Pass |
 | $V_{ctrl}$ | 0.1–1.2 V | 0.1–1.2 V | Pass |
 | $K_{VCO,avg}$ | 150–250 MHz/V | ≈ 245 MHz/V | Pass |
 | $T_{startup}$ | ≤ 50 ns | ≈ 38 ns | Pass |
-| PN @ 1 MHz | ≤ -105 dBc/Hz | -112.77 dBc/Hz | Pass* |
-| FoM | ≤ -172 dB | -185.14 dB | Pass* |
+| PN @ 1 MHz | ≤ -105 dBc/Hz | -114.26 dBc/Hz | Pass* |
+| FoM | ≤ -172 dB | -185.55 dB | Pass* |
 | $C_{load}$ | 50 fF/node | 50 fF/node | Pass |
 
 *Phase noise and FoM are estimated using the ISF-based method
