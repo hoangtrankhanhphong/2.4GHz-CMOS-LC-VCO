@@ -159,16 +159,6 @@ model=res_xhigh_po_0p35
 spiceprefix=X
 mult=1}
 C {sky130_fd_pr/cap_mim_m3_1.sym} -440 -50 0 0 {name=C6 model=cap_mim_m3_1 W=8 L=0.2 MF=15 spiceprefix=X}
-C {code.sym} 330 -640 0 0 {
-name=TT_MODELS
-only_toplevel=true
-format="tcleval( @value )"
-value="
-** opencircuitdesign pdks install
-.lib $::SKYWATER_MODELS/sky130.lib.spice tt
-"
-spice_ignore=false
-      }
 C {capa.sym} -470 -280 0 0 {name=C1
 m=1
 value=50f
@@ -662,7 +652,7 @@ C {lab_pin.sym} -300 -120 1 0 {name=p5 sig_type=std_logic lab=TAIL}
 C {sky130_fd_pr/nfet_01v8.sym} -870 -500 0 1 {name=M4
 W=126
 L=0.24
-nf=40 
+nf=60 
 mult=1
 ad="expr('int((@nf + 1)/2) * @W / @nf * 0.29')"
 pd="expr('2*int((@nf + 1)/2) * (@W / @nf + 0.29)')"
@@ -694,3 +684,13 @@ C {lab_pin.sym} -850 -500 2 0 {name=p7 sig_type=std_logic lab=GX}
 C {lab_pin.sym} -890 -470 2 0 {name=p8 sig_type=std_logic lab=SX}
 C {lab_pin.sym} -890 -370 2 0 {name=p9 sig_type=std_logic lab=DT}
 C {lab_pin.sym} -930 -340 0 0 {name=p10 sig_type=std_logic lab=GT}
+C {code.sym} 280 -610 0 0 {
+name=TT_MODELS
+only_toplevel=true
+format="tcleval( @value )"
+value="
+** opencircuitdesign pdks install
+.lib $::SKYWATER_MODELS/sky130.lib.spice tt
+"
+spice_ignore=false
+      }

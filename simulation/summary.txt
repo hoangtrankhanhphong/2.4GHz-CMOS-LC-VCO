@@ -1,0 +1,11 @@
+Đã chạy 135/135. Đo hợp lệ 114. OK chỉ nói về phép đo.
+Điểm hợp lệ vượt 50 ns hoặc 1.5 mW: 6
+min startup_ns = 12.7192 | case_0104 sf 0.88 V -40 °C VCTRL=0.65 V
+max startup_ns = 59.5557 | case_0094 sf 0.72 V -40 °C VCTRL=0.1 V
+min P_uW = 147.5986 | case_0069 ff 0.72 V -40 °C VCTRL=1.2 V
+max P_uW = 942.5064 | case_0101 sf 0.88 V 27 °C VCTRL=0.65 V
+min Vpp_V = 0.464835 | case_0094 sf 0.72 V -40 °C VCTRL=0.1 V
+max Vpp_V = 2.43926 | case_0105 sf 0.88 V -40 °C VCTRL=1.2 V
+min f_GHz = 2.3066215 | case_0064 ff 0.72 V 27 °C VCTRL=0.1 V
+max f_GHz = 2.71897614 | case_0033 ss 0.8 V -40 °C VCTRL=1.2 V
+

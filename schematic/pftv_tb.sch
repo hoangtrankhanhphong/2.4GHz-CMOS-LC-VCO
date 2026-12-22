@@ -14,9 +14,11 @@ N -290 10 -290 40 {lab=#net2}
 N -80 -20 -60 -20 {lab=#net3}
 N -80 40 -60 40 {lab=#net4}
 N -60 -20 -0 -20 {lab=#net3}
-N -0 -20 -0 40 {lab=#net3}
 N -190 100 -60 100 {lab=0}
 N -60 100 -0 100 {lab=0}
+N 0 60 -0 90 {lab=0}
+N -0 90 0 100 {lab=0}
+N 0 -20 -0 -0 {lab=#net3}
 C {code.sym} 140 -200 0 0 {
 name=TT_MODELS
 only_toplevel=true
@@ -27,7 +29,8 @@ value="
 "
 spice_ignore=false
       }
-C {code_shown.sym} 50 -70 0 0 {name=s1 only_toplevel="false" value=".control
+C {code_shown.sym} 50 -70 0 0 {name=s1 only_toplevel="false" value="*Ikick net3 net4 PULSE(0 10u 10p 1p 1p 100p)
+.control
 setplot const
 
 let n = 23
@@ -86,7 +89,7 @@ m=1
 value=50f
 footprint=1206
 device="ceramic capacitor"}
-C {capa.sym} 0 70 0 0 {name=Cload_p
+C {capa.sym} 0 30 0 0 {name=Cload_p
 m=1
 value=50f
 footprint=1206
